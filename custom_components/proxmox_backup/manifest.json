@@ -1,0 +1,16 @@
+{
+  "domain": "proxmox_backup",
+  "name": "Proxmox Backup Server",
+  "categories": ["computers_network.cloud_developer_tools"],
+  "codeowners": ["@cyberjunky"],
+  "config_flow": true,
+  "connectivity": ["network"],
+  "dependencies": ["backup"],
+  "documentation": "https://github.com/cyberjunky/home-assistant-proxmox-backup",
+  "integration_type": "service",
+  "iot_class": "local_polling",
+  "issue_tracker": "https://github.com/cyberjunky/home-assistant-proxmox-backup/issues",
+  "loggers": ["aiopbs"],
+  "requirements": ["aiopbs==0.1.0"],
+  "version": "0.1.0"
+}

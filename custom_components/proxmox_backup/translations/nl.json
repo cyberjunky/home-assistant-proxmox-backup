@@ -1,0 +1,87 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "description": "Maak een API-token in Proxmox Backup Server (Configuration → Access Control → API Token) en geef het de rol DatastorePowerUser op de datastore voor je back-ups (Datastore → Permissions).",
+        "data": {
+          "host": "Host",
+          "port": "Poort",
+          "token_id": "Token-ID",
+          "token_secret": "Token-geheim"
+        },
+        "data_description": {
+          "host": "Adres of naam van de Proxmox Backup Server",
+          "port": "8007, tenzij je die veranderd hebt",
+          "token_id": "Zoals PBS het toont: gebruiker@realm!naam, bijvoorbeeld homeassistant@pbs!backup",
+          "token_secret": "Eenmalig getoond, toen het token gemaakt werd"
+        }
+      },
+      "reconfigure": {
+        "description": "Verander de server, het token, de datastore of de back-upgroep.",
+        "data": {
+          "host": "Host",
+          "port": "Poort",
+          "token_id": "Token-ID",
+          "token_secret": "Token-geheim"
+        },
+        "data_description": {
+          "host": "Adres of naam van de Proxmox Backup Server",
+          "port": "8007, tenzij je die veranderd hebt",
+          "token_id": "Zoals PBS het toont: gebruiker@realm!naam, bijvoorbeeld homeassistant@pbs!backup",
+          "token_secret": "Eenmalig getoond, toen het token gemaakt werd"
+        }
+      },
+      "certificate": {
+        "title": "Controleer het certificaat",
+        "description": "De server op {host} gebruikt een certificaat dat niet vertrouwd wordt, meestal omdat Proxmox Backup Server het zelf gemaakt heeft. De vingerafdruk is:\n\n`{fingerprint}`\n\nVergelijk die met die op het **Dashboard → Show Fingerprint** van PBS. Accepteer hem alleen als ze gelijk zijn: Home Assistant vertrouwt dan dit certificaat, en geen ander.",
+        "data": { "fingerprint": "Vingerafdruk" },
+        "data_description": { "fingerprint": "SHA-256, zoals het dashboard van PBS hem toont" }
+      },
+      "datastore": {
+        "title": "Waar de back-ups heen gaan",
+        "data": {
+          "datastore": "Datastore",
+          "namespace": "Namespace",
+          "backup_group": "Back-upgroep"
+        },
+        "data_description": {
+          "datastore": "De datastores die dit token mag gebruiken",
+          "namespace": "Optioneel: een namespace in de datastore, zoals homes/ron. Leeg is de hoofdmap van de datastore",
+          "backup_group": "Elke back-up wordt een snapshot in de groep host/(deze naam). Geef elke Home Assistant een eigen naam"
+        }
+      },
+      "reauth_confirm": {
+        "description": "De Proxmox Backup Server op {host} accepteert het API-token niet meer. Voer opnieuw een token in.",
+        "data": {
+          "token_id": "Token-ID",
+          "token_secret": "Token-geheim"
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "De server is niet bereikbaar",
+      "invalid_auth": "De server accepteert dit token niet",
+      "invalid_token_id": "Een token-ID ziet eruit als gebruiker@realm!naam",
+      "invalid_fingerprint": "Een vingerafdruk is 32 paren hexadecimale cijfers, zoals ab:cd:…",
+      "certificate_mismatch": "Het certificaat van de server heeft niet deze vingerafdruk",
+      "no_datastores": "Het token mag geen enkele datastore gebruiken. Geef het de rol DatastorePowerUser op een datastore",
+      "namespace_not_found": "De datastore heeft zo'n namespace niet (of het token ziet hem niet)",
+      "invalid_backup_group": "Gebruik letters, cijfers, '.', '_' en '-'",
+      "missing_privileges": "Het token mist {missing} op {path}. Geef het daar de rol DatastorePowerUser",
+      "unknown": "Onverwachte fout"
+    },
+    "abort": {
+      "already_configured": "Deze back-upgroep op deze datastore is al een back-uplocatie",
+      "reauth_successful": "Het token werkt weer",
+      "reconfigure_successful": "Opgeslagen"
+    }
+  },
+  "exceptions": {
+    "invalid_auth": { "message": "De Proxmox Backup Server accepteert het API-token niet; voer het opnieuw in" },
+    "cannot_connect": { "message": "De Proxmox Backup Server op {host} is niet bereikbaar" },
+    "certificate_changed": { "message": "Het certificaat van de Proxmox Backup Server is veranderd. Controleer de vingerafdruk en accepteer hem: de integratie → ⋮ → Opnieuw configureren" },
+    "datastore_not_found": { "message": "De datastore {datastore} bestaat niet op de Proxmox Backup Server" },
+    "no_permission": { "message": "Het API-token heeft geen toegang tot de datastore {datastore}; geef het daar de rol DatastorePowerUser" },
+    "api_error": { "message": "De Proxmox Backup Server gaf een fout: {error}" }
+  }
+}

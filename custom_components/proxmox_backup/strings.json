@@ -1,0 +1,87 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "description": "Make an API token in Proxmox Backup Server (Configuration → Access Control → API Token) and give it the role DatastorePowerUser on the datastore for your backups (Datastore → Permissions).",
+        "data": {
+          "host": "Host",
+          "port": "Port",
+          "token_id": "Token ID",
+          "token_secret": "Token secret"
+        },
+        "data_description": {
+          "host": "Address or name of the Proxmox Backup Server",
+          "port": "8007, unless you changed it",
+          "token_id": "As PBS shows it: user@realm!name, such as homeassistant@pbs!backup",
+          "token_secret": "Shown once, when the token was made"
+        }
+      },
+      "reconfigure": {
+        "description": "Change the server, the token, the datastore or the backup group.",
+        "data": {
+          "host": "Host",
+          "port": "Port",
+          "token_id": "Token ID",
+          "token_secret": "Token secret"
+        },
+        "data_description": {
+          "host": "Address or name of the Proxmox Backup Server",
+          "port": "8007, unless you changed it",
+          "token_id": "As PBS shows it: user@realm!name, such as homeassistant@pbs!backup",
+          "token_secret": "Shown once, when the token was made"
+        }
+      },
+      "certificate": {
+        "title": "Check the certificate",
+        "description": "The server at {host} uses a certificate that is not trusted, usually because Proxmox Backup Server made it for itself. Its fingerprint is:\n\n`{fingerprint}`\n\nCompare it with the one on PBS's **Dashboard → Show Fingerprint**. Only if they are the same, accept it: from then on Home Assistant trusts this certificate, and no other.",
+        "data": { "fingerprint": "Fingerprint" },
+        "data_description": { "fingerprint": "SHA-256, as PBS's dashboard shows it" }
+      },
+      "datastore": {
+        "title": "Where the backups go",
+        "data": {
+          "datastore": "Datastore",
+          "namespace": "Namespace",
+          "backup_group": "Backup group"
+        },
+        "data_description": {
+          "datastore": "The datastores this token can use",
+          "namespace": "Optional: a namespace in the datastore, such as homes/ron. Empty is the datastore's root",
+          "backup_group": "Every backup becomes a snapshot in the group host/(this name). Give each Home Assistant its own"
+        }
+      },
+      "reauth_confirm": {
+        "description": "The Proxmox Backup Server at {host} no longer accepts the API token. Enter a token again.",
+        "data": {
+          "token_id": "Token ID",
+          "token_secret": "Token secret"
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "The server can't be reached",
+      "invalid_auth": "The server doesn't accept this token",
+      "invalid_token_id": "A token ID looks like user@realm!name",
+      "invalid_fingerprint": "A fingerprint is 32 pairs of hex digits, such as ab:cd:…",
+      "certificate_mismatch": "The server's certificate doesn't have this fingerprint",
+      "no_datastores": "The token can't use any datastore. Give it the role DatastorePowerUser on one",
+      "namespace_not_found": "The datastore has no such namespace (or the token can't see it)",
+      "invalid_backup_group": "Use letters, digits, '.', '_' and '-'",
+      "missing_privileges": "The token lacks {missing} on {path}. Give it the role DatastorePowerUser there",
+      "unknown": "Unexpected error"
+    },
+    "abort": {
+      "already_configured": "This backup group on this datastore is already a backup location",
+      "reauth_successful": "The token works again",
+      "reconfigure_successful": "Saved"
+    }
+  },
+  "exceptions": {
+    "invalid_auth": { "message": "The Proxmox Backup Server doesn't accept the API token; enter it again" },
+    "cannot_connect": { "message": "The Proxmox Backup Server at {host} can't be reached" },
+    "certificate_changed": { "message": "The Proxmox Backup Server's certificate changed. Check its fingerprint and accept it: the integration → ⋮ → Reconfigure" },
+    "datastore_not_found": { "message": "The datastore {datastore} doesn't exist on the Proxmox Backup Server" },
+    "no_permission": { "message": "The API token has no access to the datastore {datastore}; give it the role DatastorePowerUser there" },
+    "api_error": { "message": "The Proxmox Backup Server gave an error: {error}" }
+  }
+}

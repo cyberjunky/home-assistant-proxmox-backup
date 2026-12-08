@@ -1,0 +1,7 @@
+pytest-homeassistant-custom-component==0.13.375
+aiopbs==0.1.0
+# What the backup integration needs, at Home Assistant 2026.10.4's versions
+cronsim==2.7
+securetar==2026.4.1
+pytest-asyncio
+pytest-cov
