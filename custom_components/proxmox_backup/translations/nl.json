@@ -60,7 +60,7 @@
     },
     "error": {
       "cannot_connect": "De server is niet bereikbaar",
-      "invalid_auth": "De server accepteert dit token niet",
+      "invalid_auth": "De server accepteert dit token niet. Controleer token-ID en geheim; Administration → Syslog in PBS zegt waarom",
       "invalid_token_id": "Een token-ID ziet eruit als gebruiker@realm!naam",
       "invalid_fingerprint": "Een vingerafdruk is 32 paren hexadecimale cijfers, zoals ab:cd:…",
       "certificate_mismatch": "Het certificaat van de server heeft niet deze vingerafdruk",

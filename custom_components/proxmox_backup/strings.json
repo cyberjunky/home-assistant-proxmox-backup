@@ -60,7 +60,7 @@
     },
     "error": {
       "cannot_connect": "The server can't be reached",
-      "invalid_auth": "The server doesn't accept this token",
+      "invalid_auth": "The server doesn't accept this token. Check the token ID and secret; PBS's Administration → Syslog says why",
       "invalid_token_id": "A token ID looks like user@realm!name",
       "invalid_fingerprint": "A fingerprint is 32 pairs of hex digits, such as ab:cd:…",
       "certificate_mismatch": "The server's certificate doesn't have this fingerprint",

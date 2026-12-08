@@ -146,3 +146,26 @@ async def test_reconfigure_new_certificate(hass: HomeAssistant, pbs: FakePBS, co
     assert config_entry.data["fingerprint"] == new
     assert config_entry.data["backup_group"] == "ha2"
     assert config_entry.title == "backups on pbs.local"
+
+
+async def test_token_refused_after_the_certificate(hass: HomeAssistant, pbs: FakePBS) -> None:
+    """The certificate is accepted but the token isn't: back to the token, with the fingerprint kept."""
+    result = await _start(hass)
+    pbs.error = PBSCertificateError("self-signed")
+    result = await hass.config_entries.flow.async_configure(result["flow_id"], SERVER)
+    assert result["step_id"] == "certificate"
+    pbs.error = PBSAuthenticationError("401")
+    result = await hass.config_entries.flow.async_configure(result["flow_id"], {"fingerprint": FINGERPRINT})
+    assert result["step_id"] == "user"
+    assert result["errors"] == {"base": "invalid_auth"}
+    pbs.error = None
+    # A secret copied with a line break still works
+    result = await hass.config_entries.flow.async_configure(
+        result["flow_id"], {**SERVER, "host": "pbs.local", "token_secret": " secret-uuid\n"}
+    )
+    assert result["step_id"] == "datastore"
+    assert pbs.init_kwargs["secret"] == "secret-uuid"
+    assert pbs.init_kwargs["fingerprint"] == FINGERPRINT
+    result = await hass.config_entries.flow.async_configure(result["flow_id"], WHERE)
+    assert result["type"] is FlowResultType.CREATE_ENTRY
+    assert result["data"]["fingerprint"] == FINGERPRINT

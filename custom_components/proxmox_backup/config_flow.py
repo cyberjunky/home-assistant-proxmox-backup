@@ -69,6 +69,7 @@ class ProxmoxBackupConfigFlow(ConfigFlow, domain=DOMAIN):
         self._data: dict[str, Any] = {}
         self._datastores: list[str] = []
         self._server_fingerprint = ""
+        self._server_step_id = "user"
 
     async def _connect(self) -> str | None:
         """Log in and read the datastores; None when that worked, else the error to show."""
@@ -112,10 +113,13 @@ class ProxmoxBackupConfigFlow(ConfigFlow, domain=DOMAIN):
         )
 
     async def _server_step(self, step_id: str, user_input: dict[str, Any] | None) -> ConfigFlowResult:
+        self._server_step_id = step_id
         errors: dict[str, str] = {}
         if user_input is not None:
+            # Copied from PBS's dialogs, these easily come with a space or line break
             user_input[CONF_HOST] = user_input[CONF_HOST].strip()
             user_input[CONF_TOKEN_ID] = user_input[CONF_TOKEN_ID].strip()
+            user_input[CONF_TOKEN_SECRET] = user_input[CONF_TOKEN_SECRET].strip()
             if not TOKEN_ID_RE.match(user_input[CONF_TOKEN_ID]):
                 errors[CONF_TOKEN_ID] = "invalid_token_id"
             else:
@@ -152,9 +156,16 @@ class ProxmoxBackupConfigFlow(ConfigFlow, domain=DOMAIN):
                 errors[CONF_FINGERPRINT] = "invalid_fingerprint"
             else:
                 self._data[CONF_FINGERPRINT] = fingerprint
-                if (error := await self._connect()) is None:
+                error = await self._connect()
+                if error is None:
                     return await self.async_step_datastore()
-                errors["base"] = "certificate_mismatch" if error == "untrusted_certificate" else error
+                if error == "untrusted_certificate":
+                    errors["base"] = "certificate_mismatch"
+                else:
+                    # The certificate is fine now; what failed (the token, say) is set on the first form
+                    return self.async_show_form(
+                        step_id=self._server_step_id, data_schema=self._server_schema(), errors={"base": error}
+                    )
         schema = self.add_suggested_values_to_schema(
             probatio.Schema({probatio.Required(CONF_FINGERPRINT): str}),
             {CONF_FINGERPRINT: self._server_fingerprint},
@@ -245,6 +256,7 @@ class ProxmoxBackupConfigFlow(ConfigFlow, domain=DOMAIN):
         errors: dict[str, str] = {}
         if user_input is not None:
             token_id = user_input[CONF_TOKEN_ID].strip()
+            user_input[CONF_TOKEN_SECRET] = user_input[CONF_TOKEN_SECRET].strip()
             if not TOKEN_ID_RE.match(token_id):
                 errors[CONF_TOKEN_ID] = "invalid_token_id"
             else:
