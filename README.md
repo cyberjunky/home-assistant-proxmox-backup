@@ -32,8 +32,10 @@ nothing else needs to be installed.
 
 ## Installation
 
-Through HACS: add `https://github.com/cyberjunky/home-assistant-proxmox-backup` as a custom repository of the
-type *Integration*, install **Proxmox Backup Server**, and restart Home Assistant.
+In HACS, search for **Proxmox Backup Server**, download it, and restart Home Assistant.
+
+If the search doesn't find it, add `https://github.com/cyberjunky/home-assistant-proxmox-backup` as a custom
+repository of the type *Integration* first.
 
 ## Setup
 
