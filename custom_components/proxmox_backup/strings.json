@@ -28,7 +28,7 @@
           "host": "Address or name of the Proxmox Backup Server",
           "port": "8007, unless you changed it",
           "token_id": "As PBS shows it: user@realm!name, such as homeassistant@pbs!backup",
-          "token_secret": "Shown once, when the token was made"
+          "token_secret": "Leave empty to keep the current secret"
         }
       },
       "certificate": {

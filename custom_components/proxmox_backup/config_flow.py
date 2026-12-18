@@ -96,6 +96,8 @@ class ProxmoxBackupConfigFlow(ConfigFlow, domain=DOMAIN):
         return None
 
     def _server_schema(self) -> probatio.Schema:
+        # On reconfigure the stored secret is kept when the field is left empty
+        secret_key = probatio.Optional if self._server_step_id == "reconfigure" else probatio.Required
         return self.add_suggested_values_to_schema(
             probatio.Schema(
                 {
@@ -104,7 +106,7 @@ class ProxmoxBackupConfigFlow(ConfigFlow, domain=DOMAIN):
                         probatio.Coerce(int), probatio.Range(min=1, max=65535)
                     ),
                     probatio.Required(CONF_TOKEN_ID): str,
-                    probatio.Required(probatio.Secret(CONF_TOKEN_SECRET)): TextSelector(
+                    secret_key(probatio.Secret(CONF_TOKEN_SECRET)): TextSelector(
                         TextSelectorConfig(type=TextSelectorType.PASSWORD)
                     ),
                 }
@@ -119,7 +121,10 @@ class ProxmoxBackupConfigFlow(ConfigFlow, domain=DOMAIN):
             # Copied from PBS's dialogs, these easily come with a space or line break
             user_input[CONF_HOST] = user_input[CONF_HOST].strip()
             user_input[CONF_TOKEN_ID] = user_input[CONF_TOKEN_ID].strip()
-            user_input[CONF_TOKEN_SECRET] = user_input[CONF_TOKEN_SECRET].strip()
+            user_input[CONF_TOKEN_SECRET] = user_input.get(CONF_TOKEN_SECRET, "").strip()
+            if not user_input[CONF_TOKEN_SECRET] and step_id == "reconfigure":
+                # Left empty: keep the secret already stored
+                user_input[CONF_TOKEN_SECRET] = self._data[CONF_TOKEN_SECRET]
             if not TOKEN_ID_RE.match(user_input[CONF_TOKEN_ID]):
                 errors[CONF_TOKEN_ID] = "invalid_token_id"
             else:

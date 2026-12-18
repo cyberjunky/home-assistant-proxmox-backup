@@ -148,6 +148,23 @@ async def test_reconfigure_new_certificate(hass: HomeAssistant, pbs: FakePBS, co
     assert config_entry.title == "backups on pbs.local"
 
 
+async def test_reconfigure_only_the_datastore(hass: HomeAssistant, pbs: FakePBS, config_entry: MockConfigEntry) -> None:
+    """The token secret can be left empty on reconfigure: the stored one is kept."""
+    config_entry.add_to_hass(hass)
+    result = await config_entry.start_reconfigure_flow(hass)
+    assert result["step_id"] == "reconfigure"
+    result = await hass.config_entries.flow.async_configure(
+        result["flow_id"], {"host": "pbs.local", "port": 8007, "token_id": "ha@pbs!backup"}
+    )
+    assert result["step_id"] == "datastore"
+    assert pbs.init_kwargs["fingerprint"] == FINGERPRINT
+    result = await hass.config_entries.flow.async_configure(result["flow_id"], {**WHERE, "datastore": "other"})
+    assert result["type"] is FlowResultType.ABORT
+    assert result["reason"] == "reconfigure_successful"
+    assert config_entry.data == {**ENTRY_DATA, "datastore": "other"}
+    assert config_entry.title == "other on pbs.local"
+
+
 async def test_token_refused_after_the_certificate(hass: HomeAssistant, pbs: FakePBS) -> None:
     """The certificate is accepted but the token isn't: back to the token, with the fingerprint kept."""
     result = await _start(hass)

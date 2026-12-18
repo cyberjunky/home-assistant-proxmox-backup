@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.1
+
+- Reconfigure no longer asks for the token secret again: leave it empty to keep the stored one, so changing only the datastore, namespace or backup group takes no token.
+
 ## 0.1.0
 
 **After installing:** make an API token in PBS with the role DatastorePowerUser on a datastore, add the integration, and turn the new location on in **Settings → System → Backups → Backup settings**. Turn its encryption off to store only what changed (see the README).
