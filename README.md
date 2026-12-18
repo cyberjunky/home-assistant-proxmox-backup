@@ -155,7 +155,8 @@ Practise this once on a spare machine or a virtual machine, before the day you n
 | A backup shows in PBS but not in Home Assistant | It wasn't finished (PBS removes those), or it isn't one of Home Assistant's: only snapshots with the `ha-backup.json` description from this integration are listed |
 
 **Diagnostics:** the integration's **⋮ → Download diagnostics** gives the settings, the server's version, the
-datastore's size, the token's rights and the snapshots in the group. The token secret is left out.
+datastore's size, the token's rights and the snapshots in the group. The host, the token ID (it
+names the PBS user) and the token secret are left out.
 
 ## How it is stored
 

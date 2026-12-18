@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.2
+
+- Diagnostics no longer show the host or the token ID, which names the PBS user, also not in an error message. The token secret was already left out. Diagnostics downloaded with an earlier version still have them: check those before sharing.
+
 ## 0.1.1
 
 - Reconfigure no longer asks for the token secret again: leave it empty to keep the stored one, so changing only the datastore, namespace or backup group takes no token.

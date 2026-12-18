@@ -194,6 +194,12 @@ async def test_diagnostics(
 
     await _upload(agent)
     diagnostics = await async_get_config_entry_diagnostics(hass, config_entry)
-    assert diagnostics["entry"]["token_secret"] == "**REDACTED**"
+    for key in ("host", "token_id", "token_secret"):
+        assert diagnostics["entry"][key] == "**REDACTED**"
     assert diagnostics["privileges"] == ["Datastore.Backup", "Datastore.Prune"]
     assert len(diagnostics["snapshots"]) == 1
+
+    # Nor do they come along in the text of an error
+    pbs.error = PBSError("pbs.local:8007 refused ha@pbs!backup of ha@pbs")
+    diagnostics = await async_get_config_entry_diagnostics(hass, config_entry)
+    assert diagnostics["error"] == "**REDACTED**:8007 refused **REDACTED** of **REDACTED**"
