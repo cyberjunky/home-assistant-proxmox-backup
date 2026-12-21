@@ -28,4 +28,7 @@ jobs:
         run: |
           uv venv --python 3.14
           uv pip install -r requirements_test.txt
+          # Again with the versions this Home Assistant was released with: a newer habluetooth broke every test
+          uv pip install -r requirements_test.txt \
+            -c .venv/lib/python3.14/site-packages/homeassistant/package_constraints.txt
           uv run pytest -q
